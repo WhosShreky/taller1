@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title + ' - Sistema de Gestión de Árbitros'}">Crear Árbitro - Sistema de Gestión</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+</head>
+<body>
+    <!-- Header común -->
+    <div th:replace="fragments/header :: header"></div>
+    
+    <!-- Breadcrumb -->
+    <div th:with="breadcrumbItems=${
+        {
+            {title: 'Inicio', url: '/arbitros/'},
+            {title: title, url: null}
+        }
+    }" th:replace="fragments/header :: breadcrumb(${breadcrumbItems})"></div>
+    
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Mensajes flash -->
+            <div th:replace="fragments/header :: messages"></div>
+            
+            <!-- Formulario de creación/edición simplificado -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 th:text="${'📝 ' + title}">📝 Crear Nuevo Árbitro</h2>
+                </div>
+                <div class="card-body">
+                    
+                    <form th:action="${action}" th:object="${arbitro}" method="post" novalidate>
+                        
+                        <!-- Campo oculto para ID en modo edición -->
+                        <input type="hidden" th:field="*{id}" />
+                        
+                        <!-- Datos del Árbitro -->
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <h3>👤 Información del Árbitro</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <!-- Nombre -->
+                                    <div class="form-group">
+                                        <label for="nombre" class="form-label">Nombre Completo *</label>
+                                        <input 
+                                            type="text" 
+                                            id="nombre" 
+                                            th:field="*{nombre}"
+                                            class="form-control"
+                                            th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''"
+                                            placeholder="Ingrese el nombre completo del árbitro"
+                                            required
+                                            minlength="2"
+                                            maxlength="100">
+                                        <div th:if="${#fields.hasErrors('nombre')}" class="invalid-feedback">
+                                            <span th:errors="*{nombre}">Error en nombre</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <!-- Email -->
+                                    <div class="form-group">
+                                        <label for="email" class="form-label">Correo Electrónico *</label>
+                                        <input 
+                                            type="email" 
+                                            id="email" 
+                                            th:field="*{email}"
+                                            class="form-control"
+                                            th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                                            placeholder="ejemplo@correo.com"
+                                            required>
+                                        <div th:if="${#fields.hasErrors('email')}" class="invalid-feedback">
+                                            <span th:errors="*{email}">Error en email</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Teléfono -->
+                                    <div class="form-group">
+                                        <label for="telefono" class="form-label">Teléfono *</label>
+                                        <input 
+                                            type="tel" 
+                                            id="telefono" 
+                                            th:field="*{telefono}"
+                                            class="form-control"
+                                            th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid' : ''"
+                                            placeholder="3001234567"
+                                            required
+                                            pattern="[0-9]{10}"
+                                            minlength="10"
+                                            maxlength="10">
+                                        <div th:if="${#fields.hasErrors('telefono')}" class="invalid-feedback">
+                                            <span th:errors="*{telefono}">Error en teléfono</span>
+                                        </div>
+                                        <small class="text-muted">10 dígitos sin espacios ni guiones</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <!-- Escalafón -->
+                                    <div class="form-group">
+                                        <label for="escalafon" class="form-label">Escalafón *</label>
+                                        <select 
+                                            id="escalafon" 
+                                            th:field="*{escalafon}"
+                                            class="form-control"
+                                            th:classappend="${#fields.hasErrors('escalafon')} ? 'is-invalid' : ''"
+                                            required>
+                                            <option value="">Seleccione el escalafón</option>
+                                            <option value="Primera División">Primera División</option>
+                                            <option value="Segunda División">Segunda División</option>
+                                            <option value="Tercera División">Tercera División</option>
+                                            <option value="Primera B">Primera B</option>
+                                            <option value="Segunda B">Segunda B</option>
+                                            <option value="Amateur">Amateur</option>
+                                            <option value="Juvenil">Juvenil</option>
+                                            <option value="Infantil">Infantil</option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('escalafon')}" class="invalid-feedback">
+                                            <span th:errors="*{escalafon}">Error en escalafón</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Especialidad -->
+                                    <div class="form-group">
+                                        <label for="especialidad" class="form-label">Especialidad *</label>
+                                        <select 
+                                            id="especialidad" 
+                                            th:field="*{especialidad}"
+                                            class="form-control"
+                                            th:classappend="${#fields.hasErrors('especialidad')} ? 'is-invalid' : ''"
+                                            required>
+                                            <option value="">Seleccione la especialidad</option>
+                                            <option value="Fútbol">Fútbol</option>
+                                            <option value="Fútbol Sala">Fútbol Sala</option>
+                                            <option value="Fútbol Playa">Fútbol Playa</option>
+                                            <option value="Fútbol Femenino">Fútbol Femenino</option>
+                                            <option value="Fútbol Juvenil">Fútbol Juvenil</option>
+                                            <option value="Fútbol Amateur">Fútbol Amateur</option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('especialidad')}" class="invalid-feedback">
+                                            <span th:errors="*{especialidad}">Error en especialidad</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Botones de acción -->
+                        <div class="text-center mt-4">
+                            <div class="btn-group btn-group-lg">
+                                <button type="submit" class="btn btn-success">
+                                    💾 <span th:text="${arbitro.id != null ? 'Actualizar' : 'Crear'} + ' Árbitro'">Crear Árbitro</span>
+                                </button>
+                                <button type="button" class="btn btn-warning" onclick="clearForm('arbitroForm')">
+                                    🔄 Limpiar
+                                </button>
+                                <a th:href="@{/arbitros/list}" class="btn btn-secondary">
+                                    ↩️ Cancelar
+                                </a>
+                            </div>
+                        </div>
+                        
+                    </form>
+                    
+                </div>
+            </div>
+            
+        </div>
+    </main>
+    
+    <!-- Footer común -->
+    <div th:replace="fragments/footer :: footer"></div>
+    
+    <!-- Scripts comunes -->
+    <div th:replace="fragments/footer :: scripts"></div>
+    
+    <script>
+        // Agregar ID al formulario
+        document.querySelector('form').id = 'arbitroForm';
+        
+        // Función para limpiar el formulario
+        function clearForm(formId) {
+            const form = document.getElementById(formId);
+            if (form) {
+                form.reset();
+                // Limpiar clases de validación
+                form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+                form.querySelectorAll('.is-valid').forEach(el => el.classList.remove('is-valid'));
+            }
+        }
+    </script>
+    
+</body>
+</html>

@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${'Detalles de ' + arbitro.nombreCompleto + ' - Sistema de Gestión de Árbitros'}">
+    <title th:text="${'Detalles de ' + arbitro.nombre + ' - Sistema de Gestión de Árbitros de Baloncesto'}">
         Detalles del Árbitro - Sistema de Gestión
     </title>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
 </head>
 <body>
     <!-- Header común -->
@@ -18,7 +18,7 @@
         {
             {title: 'Inicio', url: '/arbitros/'},
             {title: 'Lista de Árbitros', url: '/arbitros/list'},
-            {title: 'Detalles de ' + arbitro.nombreCompleto, url: null}
+            {title: 'Detalles de ' + arbitro.nombre, url: null}
         }
     }" th:replace="fragments/header :: breadcrumb(${breadcrumbItems})"></div>
     
@@ -29,56 +29,39 @@
             <!-- Mensajes flash -->
             <div th:replace="fragments/header :: messages"></div>
             
-            <!-- Actividad 5 - Vista detallada del árbitro -->
+            <!-- Vista detallada del árbitro simplificada -->
             <div class="card">
                 <div class="card-header">
                     <h2>
                         👁️ Detalles del Árbitro: 
-                        <span th:text="${arbitro.nombreCompleto}" class="text-white">Juan Pérez</span>
+                        <span th:text="${arbitro.nombre}" class="text-white">Juan Pérez</span>
                     </h2>
                 </div>
                 <div class="card-body">
                     
-                    <!-- Estado y acciones principales -->
+                    <!-- Acciones principales -->
                     <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-center flex-wrap">
                             <div class="mb-2">
-                                <span th:if="${arbitro.activo}" class="status-badge status-active">
-                                    ✅ ÁRBITRO ACTIVO
-                                </span>
-                                <span th:unless="${arbitro.activo}" class="status-badge status-inactive">
-                                    ❌ ÁRBITRO INACTIVO
-                                </span>
+                                <h4 class="text-primary">🏀 Árbitro de Baloncesto</h4>
+                                <p class="text-muted mb-0">Información completa del árbitro registrado en el sistema</p>
                             </div>
                             <div class="btn-group mb-2">
-                                <a th:href="@{/arbitros/edit/{id}(id=${arbitro.id})}" 
+                                <a th:href="@{/arbitros/edit/{id}(id=${arbitro.id})}"
                                    class="btn btn-warning">
                                     ✏️ Editar Árbitro
                                 </a>
                                 
-                                <button th:if="${!arbitro.activo}"
-                                        class="btn btn-success btn-action"
-                                        data-action="activate"
-                                        th:data-name="${arbitro.nombreCompleto}"
-                                        th:data-id="${arbitro.id}"
-                                        th:data-url="@{/arbitros/activate/{id}(id=${arbitro.id})}">
-                                    ✅ Activar
-                                </button>
-                                <button th:if="${arbitro.activo}"
-                                        class="btn btn-secondary btn-action"
-                                        data-action="deactivate"
-                                        th:data-name="${arbitro.nombreCompleto}"
-                                        th:data-id="${arbitro.id}"
-                                        th:data-url="@{/arbitros/deactivate/{id}(id=${arbitro.id})}">
-                                    ⏸️ Desactivar
-                                </button>
-                                
                                 <button class="btn btn-danger btn-delete"
-                                        th:data-name="${arbitro.nombreCompleto}"
+                                        th:data-name="${arbitro.nombre}"
                                         th:data-id="${arbitro.id}"
                                         th:data-url="@{/arbitros/delete/{id}(id=${arbitro.id})}">
                                     🗑️ Eliminar
                                 </button>
+                                
+                                <a th:href="@{/arbitros/list}" class="btn btn-secondary">
+                                    📋 Volver a Lista
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -97,46 +80,16 @@
                             
                             <div class="detail-item">
                                 <span class="detail-label">Nombre Completo:</span>
-                                <span class="detail-value" th:text="${arbitro.nombreCompleto}">Juan Pérez García</span>
+                                <span class="detail-value" th:text="${arbitro.nombre}">Juan Pérez García</span>
                             </div>
                             
                             <div class="detail-item">
-                                <span class="detail-label">Nombre:</span>
-                                <span class="detail-value" th:text="${arbitro.nombre}">Juan</span>
-                            </div>
-                            
-                            <div class="detail-item">
-                                <span class="detail-label">Apellido:</span>
-                                <span class="detail-value" th:text="${arbitro.apellido}">Pérez García</span>
-                            </div>
-                            
-                            <div class="detail-item">
-                                <span class="detail-label">Documento de Identidad:</span>
-                                <span class="detail-value" th:text="${arbitro.documento}">123456789</span>
-                            </div>
-                            
-                            <div class="detail-item">
-                                <span class="detail-label">Fecha de Nacimiento:</span>
-                                <span class="detail-value">
-                                    <span th:text="${#temporals.format(arbitro.fechaNacimiento, 'dd/MM/yyyy')}">01/01/1990</span>
-                                    <small class="text-muted" th:text="${'(' + arbitro.edad + ' años)'}">
-                                        (33 años)
-                                    </small>
-                                </span>
-                            </div>
-                        </div>
-                        
-                        <!-- Datos de Contacto -->
-                        <div class="detail-group">
-                            <h3>📞 Información de Contacto</h3>
-                            
-                            <div class="detail-item">
-                                <span class="detail-label">Correo Electrónico:</span>
+                                <span class="detail-label">Email:</span>
                                 <span class="detail-value">
                                     <a th:href="${'mailto:' + arbitro.email}" 
                                        th:text="${arbitro.email}"
                                        class="text-info">
-                                        juan.perez@email.com
+                                        email@ejemplo.com
                                     </a>
                                 </span>
                             </div>
@@ -144,7 +97,7 @@
                             <div class="detail-item">
                                 <span class="detail-label">Teléfono:</span>
                                 <span class="detail-value">
-                                    <a th:href="${'tel:+57' + arbitro.telefono}" 
+                                    <a th:href="${'tel:' + arbitro.telefono}" 
                                        th:text="${arbitro.telefono}"
                                        class="text-info">
                                         3001234567
@@ -155,159 +108,32 @@
                         
                         <!-- Información Profesional -->
                         <div class="detail-group">
-                            <h3>⚽ Información Profesional</h3>
+                            <h3>🏀 Información Profesional de Baloncesto</h3>
                             
                             <div class="detail-item">
-                                <span class="detail-label">Categoría:</span>
-                                <span class="detail-value">
-                                    <span class="status-badge" 
-                                          th:classappend="${arbitro.categoria == 'Primera División'} ? 'status-active' : 'text-primary'"
-                                          th:text="${arbitro.categoria}">
-                                        Primera División
-                                    </span>
-                                </span>
+                                <span class="detail-label">Escalafón:</span>
+                                <span class="detail-value" th:text="${arbitro.escalafon}">Liga Profesional</span>
                             </div>
                             
                             <div class="detail-item">
-                                <span class="detail-label">Años de Experiencia:</span>
-                                <span class="detail-value">
-                                    <span th:text="${arbitro.anosExperiencia}">10</span> años
-                                    <span th:if="${arbitro.anosExperiencia == 0}" class="text-muted">(Principiante)</span>
-                                    <span th:if="${arbitro.anosExperiencia > 0 and arbitro.anosExperiencia <= 3}" class="text-info">(Junior)</span>
-                                    <span th:if="${arbitro.anosExperiencia > 3 and arbitro.anosExperiencia <= 10}" class="text-success">(Intermedio)</span>
-                                    <span th:if="${arbitro.anosExperiencia > 10 and arbitro.anosExperiencia <= 20}" class="text-warning">(Senior)</span>
-                                    <span th:if="${arbitro.anosExperiencia > 20}" class="text-danger">(Experto)</span>
-                                </span>
-                            </div>
-                            
-                            <div class="detail-item">
-                                <span class="detail-label">Salario por Partido:</span>
-                                <span class="detail-value text-success font-weight-bold">
-                                    $<span th:text="${#numbers.formatDecimal(arbitro.salarioPartido, 0, 'COMMA', 2, 'POINT')}">150,000.00</span> COP
-                                </span>
-                            </div>
-                            
-                            <div class="detail-item">
-                                <span class="detail-label">Estado del Árbitro:</span>
-                                <span class="detail-value">
-                                    <span th:if="${arbitro.activo}" class="status-badge status-active">
-                                        ✅ Activo
-                                    </span>
-                                    <span th:unless="${arbitro.activo}" class="status-badge status-inactive">
-                                        ❌ Inactivo
-                                    </span>
-                                </span>
+                                <span class="detail-label">Especialidad:</span>
+                                <span class="detail-value" th:text="${arbitro.especialidad}">Baloncesto Profesional</span>
                             </div>
                         </div>
-                        
-                        <!-- Información Adicional -->
-                        <div class="detail-group">
-                            <h3>📝 Información Adicional</h3>
-                            
-                            <div class="detail-item" th:if="${arbitro.observaciones != null and !#strings.isEmpty(arbitro.observaciones)}">
-                                <span class="detail-label">Observaciones:</span>
-                                <span class="detail-value" th:text="${arbitro.observaciones}">
-                                    Observaciones sobre el árbitro...
-                                </span>
-                            </div>
-                            
-                            <div class="detail-item" th:unless="${arbitro.observaciones != null and !#strings.isEmpty(arbitro.observaciones)}">
-                                <span class="detail-label">Observaciones:</span>
-                                <span class="detail-value text-muted">Sin observaciones registradas</span>
-                            </div>
-                            
-                            <div class="detail-item">
-                                <span class="detail-label">Fecha de Registro:</span>
-                                <span class="detail-value" 
-                                      th:text="${#temporals.format(arbitro.fechaCreacion, 'dd/MM/yyyy HH:mm')}">
-                                    01/01/2025 10:30
-                                </span>
-                            </div>
-                            
-                            <div class="detail-item">
-                                <span class="detail-label">Última Actualización:</span>
-                                <span class="detail-value" 
-                                      th:text="${#temporals.format(arbitro.fechaActualizacion, 'dd/MM/yyyy HH:mm')}">
-                                    01/01/2025 10:30
-                                </span>
-                            </div>
-                        </div>
-                        
                     </div>
                     
-                    <!-- Actividad 6 - Botones de navegación y acciones -->
-                    <div class="form-actions">
-                        <a th:href="@{/arbitros/edit/{id}(id=${arbitro.id})}" 
-                           class="btn btn-warning">
-                            ✏️ Editar Información
-                        </a>
-                        
-                        <button th:if="${!arbitro.activo}"
-                                class="btn btn-success btn-action"
-                                data-action="activate"
-                                th:data-name="${arbitro.nombreCompleto}"
-                                th:data-id="${arbitro.id}"
-                                th:data-url="@{/arbitros/activate/{id}(id=${arbitro.id})}">
-                            ✅ Activar Árbitro
-                        </button>
-                        <button th:if="${arbitro.activo}"
-                                class="btn btn-secondary btn-action"
-                                data-action="deactivate"
-                                th:data-name="${arbitro.nombreCompleto}"
-                                th:data-id="${arbitro.id}"
-                                th:data-url="@{/arbitros/deactivate/{id}(id=${arbitro.id})}">
-                            ⏸️ Desactivar Árbitro
-                        </button>
-                        
-                        <button class="btn btn-danger btn-delete"
-                                th:data-name="${arbitro.nombreCompleto}"
-                                th:data-id="${arbitro.id}"
-                                th:data-url="@{/arbitros/delete/{id}(id=${arbitro.id})}">
-                            🗑️ Eliminar Árbitro
-                        </button>
-                        
-                        <a th:href="@{/arbitros/list}" class="btn btn-outline-primary">
-                            📋 Volver al Listado
-                        </a>
-                        
-                        <a th:href="@{/arbitros/}" class="btn btn-outline-primary">
-                            🏠 Ir al Inicio
-                        </a>
-                    </div>
-                    
-                </div>
-            </div>
-            
-            <!-- Estadísticas del árbitro -->
-            <div class="mt-4">
-                <div class="card">
-                    <div class="card-header">
-                        <h3>📊 Resumen Estadístico</h3>
-                    </div>
-                    <div class="card-body">
-                        <div class="stats-container">
-                            <div class="stat-card">
-                                <div class="stat-number" th:text="${arbitro.edad}">33</div>
-                                <div class="stat-label">Edad Actual</div>
-                            </div>
-                            <div class="stat-card">
-                                <div class="stat-number" th:text="${arbitro.anosExperiencia}">10</div>
-                                <div class="stat-label">Años Experiencia</div>
-                            </div>
-                            <div class="stat-card">
-                                <div class="stat-number" 
-                                     th:text="${'$' + #numbers.formatDecimal(arbitro.salarioPartido, 0, 'COMMA', 0, 'POINT')}">
-                                    $150,000
-                                </div>
-                                <div class="stat-label">Salario por Partido</div>
-                            </div>
-                            <div class="stat-card">
-                                <div class="stat-number">
-                                    <span th:if="${arbitro.activo}" class="text-success">✅</span>
-                                    <span th:unless="${arbitro.activo}" class="text-danger">❌</span>
-                                </div>
-                                <div class="stat-label">Estado</div>
-                            </div>
+                    <!-- Acciones adicionales -->
+                    <div class="mt-4">
+                        <div class="btn-group">
+                            <a th:href="@{/arbitros/create}" class="btn btn-success">
+                                ➕ Crear Nuevo Árbitro
+                            </a>
+                            <a th:href="@{/arbitros/list}" class="btn btn-outline-primary">
+                                📋 Ver Todos los Árbitros
+                            </a>
+                            <a th:href="@{/arbitros/}" class="btn btn-outline-secondary">
+                                🏠 Ir al Inicio
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -323,64 +149,11 @@
     <div th:replace="fragments/footer :: scripts"></div>
     
     <script>
-        // Función para copiar información de contacto al portapapeles
-        function copyToClipboard(text, type) {
-            navigator.clipboard.writeText(text).then(function() {
-                alert(type + ' copiado al portapapeles: ' + text);
-            });
-        }
-        
-        // Agregar funcionalidad de copiado a emails y teléfonos
+        // Manejo del botón de eliminar
         document.addEventListener('DOMContentLoaded', function() {
-            var emailLinks = document.querySelectorAll('a[href^="mailto:"]');
-            emailLinks.forEach(function(link) {
-                link.addEventListener('contextmenu', function(e) {
-                    e.preventDefault();
-                    var email = this.textContent;
-                    copyToClipboard(email, 'Email');
-                });
-            });
-            
-            var telLinks = document.querySelectorAll('a[href^="tel:"]');
-            telLinks.forEach(function(link) {
-                link.addEventListener('contextmenu', function(e) {
-                    e.preventDefault();
-                    var phone = this.textContent;
-                    copyToClipboard(phone, 'Teléfono');
-                });
-            });
-        });
-        
-        // Función para imprimir los detalles del árbitro
-        function printArbitroDetails() {
-            window.print();
-        }
-        
-        // Manejo de eventos para botones de acción
-        document.addEventListener('DOMContentLoaded', function() {
-            // Botones de activar/desactivar
-            var actionButtons = document.querySelectorAll('.btn-action');
-            actionButtons.forEach(function(button) {
-                button.addEventListener('click', function() {
-                    var action = this.getAttribute('data-action');
-                    var name = this.getAttribute('data-name');
-                    var url = this.getAttribute('data-url');
-                    
-                    var actionText = action === 'activate' ? 'activar' : 'desactivar';
-                    if (confirm('¿Está seguro de que desea ' + actionText + ' el árbitro "' + name + '"?')) {
-                        var form = document.createElement('form');
-                        form.method = 'POST';
-                        form.action = url;
-                        document.body.appendChild(form);
-                        form.submit();
-                    }
-                });
-            });
-            
-            // Botones de eliminar
-            var deleteButtons = document.querySelectorAll('.btn-delete');
-            deleteButtons.forEach(function(button) {
-                button.addEventListener('click', function() {
+            var deleteButton = document.querySelector('.btn-delete');
+            if (deleteButton) {
+                deleteButton.addEventListener('click', function() {
                     var name = this.getAttribute('data-name');
                     var url = this.getAttribute('data-url');
                     
@@ -392,16 +165,6 @@
                         form.submit();
                     }
                 });
-            });
-            
-            // Agregar botón de imprimir (opcional)
-            var actionsDiv = document.querySelector('.form-actions');
-            if (actionsDiv) {
-                var printBtn = document.createElement('button');
-                printBtn.className = 'btn btn-info';
-                printBtn.innerHTML = '🖨️ Imprimir Detalles';
-                printBtn.onclick = printArbitroDetails;
-                actionsDiv.appendChild(printBtn);
             }
         });
     </script>

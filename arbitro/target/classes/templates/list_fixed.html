@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Árbitros - Sistema de Gestión de Árbitros de Baloncesto</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
+</head>
+<body>
+    <!-- Header común -->
+    <div th:replace="fragments/header :: header"></div>
+    
+    <!-- Breadcrumb -->
+    <div th:with="breadcrumbItems=${
+        {
+            {title: 'Inicio', url: '/arbitros/'},
+            {title: 'Lista de Árbitros', url: null}
+        }
+    }" th:replace="fragments/header :: breadcrumb(${breadcrumbItems})"></div>
+    
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Mensajes flash -->
+            <div th:replace="fragments/header :: messages"></div>
+            
+            <!-- Lista de árbitros simplificada -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🏀 Lista de Árbitros de Baloncesto</h2>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Filtros básicos -->
+                    <div class="filters-container mb-3">
+                        <form method="get" th:action="@{/arbitros/list}">
+                            <div class="filters-row">
+                                <!-- Búsqueda por nombre -->
+                                <div class="form-group">
+                                    <label for="search" class="form-label">🔍 Buscar por Nombre</label>
+                                    <div class="search-box">
+                                        <input 
+                                            type="text" 
+                                            id="search" 
+                                            name="search" 
+                                            class="form-control"
+                                            th:value="${searchTerm}"
+                                            placeholder="Ingrese nombre completo">
+                                        <span class="search-icon">🔍</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Filtro por escalafón -->
+                                <div class="form-group">
+                                    <label for="escalafon" class="form-label">🏆 Filtrar por Escalafón</label>
+                                    <select id="escalafon" name="escalafon" class="form-control">
+                                        <option value="">Todos los escalafones</option>
+                                        <option value="Liga Profesional" th:selected="${selectedEscalafon == 'Liga Profesional'}">Liga Profesional</option>
+                                        <option value="Liga Nacional" th:selected="${selectedEscalafon == 'Liga Nacional'}">Liga Nacional</option>
+                                        <option value="Liga Regional" th:selected="${selectedEscalafon == 'Liga Regional'}">Liga Regional</option>
+                                        <option value="Liga Departamental" th:selected="${selectedEscalafon == 'Liga Departamental'}">Liga Departamental</option>
+                                        <option value="Liga Universitaria" th:selected="${selectedEscalafon == 'Liga Universitaria'}">Liga Universitaria</option>
+                                        <option value="Liga Juvenil" th:selected="${selectedEscalafon == 'Liga Juvenil'}">Liga Juvenil</option>
+                                        <option value="Liga Escolar" th:selected="${selectedEscalafon == 'Liga Escolar'}">Liga Escolar</option>
+                                        <option value="Liga Amateur" th:selected="${selectedEscalafon == 'Liga Amateur'}">Liga Amateur</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Filtro por especialidad -->
+                                <div class="form-group">
+                                    <label for="especialidad" class="form-label">🏀 Filtrar por Especialidad</label>
+                                    <select id="especialidad" name="especialidad" class="form-control">
+                                        <option value="">Todas las especialidades</option>
+                                        <option value="Baloncesto Profesional" th:selected="${selectedEspecialidad == 'Baloncesto Profesional'}">Baloncesto Profesional</option>
+                                        <option value="Baloncesto Amateur" th:selected="${selectedEspecialidad == 'Baloncesto Amateur'}">Baloncesto Amateur</option>
+                                        <option value="Baloncesto Juvenil" th:selected="${selectedEspecialidad == 'Baloncesto Juvenil'}">Baloncesto Juvenil</option>
+                                        <option value="Baloncesto Infantil" th:selected="${selectedEspecialidad == 'Baloncesto Infantil'}">Baloncesto Infantil</option>
+                                        <option value="Baloncesto Femenino" th:selected="${selectedEspecialidad == 'Baloncesto Femenino'}">Baloncesto Femenino</option>
+                                        <option value="Baloncesto Universitario" th:selected="${selectedEspecialidad == 'Baloncesto Universitario'}">Baloncesto Universitario</option>
+                                        <option value="Baloncesto Escolar" th:selected="${selectedEspecialidad == 'Baloncesto Escolar'}">Baloncesto Escolar</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Botones de filtro -->
+                                <div class="form-group">
+                                    <label class="form-label">&nbsp;</label>
+                                    <div class="btn-group">
+                                        <button type="submit" class="btn btn-primary">🔍 Filtrar</button>
+                                        <a th:href="@{/arbitros/list}" class="btn btn-secondary">🔄 Limpiar</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Estadísticas de resultados -->
+                    <div class="mb-3">
+                        <div class="stats-container">
+                            <div class="stat-card">
+                                <div class="stat-number" th:text="${totalArbitros ?: 0}">0</div>
+                                <div class="stat-label">
+                                    <span th:if="${(searchTerm != null and searchTerm != '') or (selectedEscalafon != null and selectedEscalafon != '') or (selectedEspecialidad != null and selectedEspecialidad != '')}">Resultados Encontrados</span>
+                                    <span th:unless="${(searchTerm != null and searchTerm != '') or (selectedEscalafon != null and selectedEscalafon != '') or (selectedEspecialidad != null and selectedEspecialidad != '')}">Total Árbitros</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Acciones rápidas -->
+                    <div class="mb-3">
+                        <div class="btn-group">
+                            <a th:href="@{/arbitros/create}" class="btn btn-success">
+                                ➕ Crear Nuevo Árbitro
+                            </a>
+                            <a th:href="@{/arbitros/}" class="btn btn-outline-primary">
+                                🏠 Volver al Inicio
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Tabla de árbitros -->
+                    <div class="table-container" th:if="${arbitros != null and !arbitros.empty}">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>👤 Nombre Completo</th>
+                                    <th>📧 Email</th>
+                                    <th>📱 Teléfono</th>
+                                    <th>🏆 Escalafón</th>
+                                    <th>🏀 Especialidad</th>
+                                    <th>⚡ Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="arbitro : ${arbitros}" class="fade-in">
+                                    <td>
+                                        <a th:href="@{/arbitros/view/{id}(id=${arbitro.id})}" 
+                                           class="text-primary font-weight-bold"
+                                           th:text="${arbitro.id}">
+                                            1
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/arbitros/view/{id}(id=${arbitro.id})}" 
+                                           class="text-dark text-decoration-none"
+                                           th:text="${arbitro.nombre}">
+                                            Juan Pérez García
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a th:href="${'mailto:' + arbitro.email}" 
+                                           th:text="${arbitro.email}"
+                                           class="text-info">
+                                            email@ejemplo.com
+                                        </a>
+                                    </td>
+                                    <td th:text="${arbitro.telefono}">3001234567</td>
+                                    <td th:text="${arbitro.escalafon}">Liga Profesional</td>
+                                    <td th:text="${arbitro.especialidad}">Baloncesto Profesional</td>
+                                    <td class="table-actions">
+                                        <div class="btn-group btn-group-sm">
+                                            <a th:href="@{/arbitros/view/{id}(id=${arbitro.id})}" 
+                                               class="btn btn-info" 
+                                               title="Ver detalles">
+                                                👁️
+                                            </a>
+                                            <a th:href="@{/arbitros/edit/{id}(id=${arbitro.id})}" 
+                                               class="btn btn-warning" 
+                                               title="Editar">
+                                                ✏️
+                                            </a>
+                                            <button type="button" 
+                                                    class="btn btn-danger btn-delete" 
+                                                    title="Eliminar"
+                                                    th:data-name="${arbitro.nombre}"
+                                                    th:data-url="@{/arbitros/delete/{id}(id=${arbitro.id})}">
+                                                🗑️
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Mensaje cuando no hay árbitros -->
+                    <div th:if="${arbitros == null or arbitros.empty}" class="text-center py-5">
+                        <div class="empty-state">
+                            <h3>🏀 No hay árbitros registrados</h3>
+                            <p class="text-muted" th:if="${(searchTerm != null and searchTerm != '') or (selectedEscalafon != null and selectedEscalafon != '') or (selectedEspecialidad != null and selectedEspecialidad != '')}">
+                                No se encontraron árbitros que coincidan con los filtros aplicados.
+                                <a th:href="@{/arbitros/list}" class="text-primary">Limpiar filtros</a> para ver todos los árbitros.
+                            </p>
+                            <p class="text-muted" th:unless="${(searchTerm != null and searchTerm != '') or (selectedEscalafon != null and selectedEscalafon != '') or (selectedEspecialidad != null and selectedEspecialidad != '')}">
+                                Comience agregando su primer árbitro de baloncesto al sistema
+                            </p>
+                            <div class="mt-3">
+                                <a th:href="@{/arbitros/create}" class="btn btn-success btn-lg">
+                                    ➕ Crear Primer Árbitro
+                                </a>
+                                <a th:if="${(searchTerm != null and searchTerm != '') or (selectedEscalafon != null and selectedEscalafon != '') or (selectedEspecialidad != null and selectedEspecialidad != '')}"
+                                   th:href="@{/arbitros/list}" 
+                                   class="btn btn-outline-primary btn-lg ml-2">
+                                    🔄 Ver Todos los Árbitros
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+    
+    <!-- Footer común -->
+    <div th:replace="fragments/footer :: footer"></div>
+    
+    <!-- Scripts comunes -->
+    <div th:replace="fragments/footer :: scripts"></div>
+    
+    <script>
+        // Auto-envío del formulario de filtros
+        document.getElementById('escalafon').addEventListener('change', function() {
+            this.form.submit();
+        });
+        
+        document.getElementById('especialidad').addEventListener('change', function() {
+            this.form.submit();
+        });
+        
+        // Resaltar término de búsqueda
+        document.addEventListener('DOMContentLoaded', function() {
+            var searchTerm = /*[[${searchTerm}]]*/ '';
+            if (searchTerm && searchTerm.trim() !== '') {
+                var regex = new RegExp('(' + searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                var textNodes = document.querySelectorAll('tbody td:nth-child(2)');
+                textNodes.forEach(function(node) {
+                    if (node.textContent) {
+                        node.innerHTML = node.innerHTML.replace(regex, '<mark>$1</mark>');
+                    }
+                });
+            }
+        });
+        
+        // Manejo de eventos para botones de eliminar
+        document.addEventListener('DOMContentLoaded', function() {
+            var deleteButtons = document.querySelectorAll('.btn-delete');
+            deleteButtons.forEach(function(button) {
+                button.addEventListener('click', function() {
+                    var name = this.getAttribute('data-name');
+                    var url = this.getAttribute('data-url');
+                    
+                    if (confirm('¿Está seguro de que desea eliminar el árbitro "' + name + '"?\n\nEsta acción no se puede deshacer.')) {
+                        var form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = url;
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+    
+</body>
+</html>

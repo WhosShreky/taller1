@@ -16,8 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Controlador principal para la gestión de Árbitros.
- * Maneja todas las peticiones HTTP relacionadas con el CRUD de árbitros.
+ * Controlador simplificado para la gestión de Árbitros.
  */
 @Controller
 @RequestMapping("/arbitros")
@@ -27,10 +26,6 @@ public class ArbitroController {
     
     private final ArbitroService arbitroService;
     
-    /**
-     * Constructor con inyección de dependencias
-     * @param arbitroService el servicio de árbitros
-     */
     @Autowired
     public ArbitroController(ArbitroService arbitroService) {
         this.arbitroService = arbitroService;
@@ -38,9 +33,6 @@ public class ArbitroController {
     
     /**
      * Actividad 1 - Vista inicial del sistema
-     * Página principal con enlaces a las funcionalidades
-     * @param model el modelo de la vista
-     * @return nombre de la plantilla de inicio
      */
     @GetMapping("/")
     public String home(Model model) {
@@ -50,137 +42,118 @@ public class ArbitroController {
     
     /**
      * Actividad 2 - Mostrar formulario de creación
-     * @param model el modelo de la vista
-     * @return nombre de la plantilla del formulario
      */
     @GetMapping("/create")
     public String showCreateForm(Model model) {
         logger.info("Mostrando formulario de creación de árbitro");
-        
         model.addAttribute("arbitro", new Arbitro());
         model.addAttribute("title", "Crear Nuevo Árbitro");
         model.addAttribute("action", "/arbitros/save");
-        model.addAttribute("submitText", "Crear Árbitro");
-        
         return "create";
     }
     
     /**
-     * Actividad 3 - Procesar creación de árbitro
-     * @param arbitro el árbitro a crear
-     * @param result resultado de la validación
-     * @param model el modelo de la vista
-     * @param redirectAttributes atributos para redirección
-     * @return redirección o vista con errores
+     * Actividad 3 - Procesar creación/actualización de árbitro
      */
     @PostMapping("/save")
     public String saveArbitro(@Valid @ModelAttribute("arbitro") Arbitro arbitro,
                              BindingResult result,
-                             Model model,
-                             RedirectAttributes redirectAttributes) {
-        logger.info("Procesando creación de árbitro: {}", arbitro.getNombreCompleto());
+                             RedirectAttributes redirectAttributes,
+                             Model model) {
+        
+        logger.info("Procesando guardado de árbitro: {}", arbitro.getNombre());
         
         if (result.hasErrors()) {
-            logger.warn("Errores de validación en el formulario: {}", result.getAllErrors());
-            model.addAttribute("title", "Crear Nuevo Árbitro");
+            logger.warn("Errores de validación al guardar árbitro: {}", result.getAllErrors());
+            model.addAttribute("title", arbitro.getId() == null ? "Crear Nuevo Árbitro" : "Editar Árbitro");
             model.addAttribute("action", "/arbitros/save");
-            model.addAttribute("submitText", "Crear Árbitro");
             return "create";
         }
         
         try {
             Arbitro savedArbitro = arbitroService.save(arbitro);
-            logger.info("Árbitro creado exitosamente: {}", savedArbitro.getNombreCompleto());
-            
+            String action = arbitro.getId() == null ? "creado" : "actualizado";
             redirectAttributes.addFlashAttribute("successMessage", 
-                "Elemento creado satisfactoriamente: " + savedArbitro.getNombreCompleto());
-            
+                "Árbitro " + action + " exitosamente: " + savedArbitro.getNombre());
+            logger.info("Árbitro {} exitosamente con ID: {}", action, savedArbitro.getId());
             return "redirect:/arbitros/list";
             
         } catch (Exception e) {
-            logger.error("Error al crear árbitro: {}", e.getMessage());
-            model.addAttribute("errorMessage", e.getMessage());
-            model.addAttribute("title", "Crear Nuevo Árbitro");
+            logger.error("Error al guardar árbitro: {}", e.getMessage(), e);
+            model.addAttribute("errorMessage", "Error al guardar: " + e.getMessage());
+            model.addAttribute("title", arbitro.getId() == null ? "Crear Nuevo Árbitro" : "Editar Árbitro");
             model.addAttribute("action", "/arbitros/save");
-            model.addAttribute("submitText", "Crear Árbitro");
             return "create";
         }
     }
     
     /**
-     * Actividad 4 - Mostrar listado de árbitros
-     * @param model el modelo de la vista
-     * @param search término de búsqueda opcional
-     * @param categoria filtro por categoría
-     * @param activo filtro por estado
-     * @return nombre de la plantilla del listado
+     * Actividad 4 - Lista de árbitros con filtros básicos
      */
     @GetMapping("/list")
-    public String listArbitros(Model model,
-                              @RequestParam(value = "search", required = false) String search,
-                              @RequestParam(value = "categoria", required = false) String categoria,
-                              @RequestParam(value = "activo", required = false) Boolean activo) {
-        logger.info("Mostrando listado de árbitros - Búsqueda: {}, Categoría: {}, Activo: {}", 
-                   search, categoria, activo);
+    public String listArbitros(@RequestParam(value = "search", required = false) String search,
+                              @RequestParam(value = "escalafon", required = false) String escalafon,
+                              @RequestParam(value = "especialidad", required = false) String especialidad,
+                              Model model) {
+        
+        logger.info("Accediendo a lista de árbitros - search: {}, escalafon: {}, especialidad: {}", 
+                   search, escalafon, especialidad);
         
         try {
             List<Arbitro> arbitros;
             
-            // Aplicar filtros según los parámetros
             if (search != null && !search.trim().isEmpty()) {
-                arbitros = arbitroService.searchByNameOrLastName(search.trim());
-                model.addAttribute("searchTerm", search);
-            } else if (categoria != null && !categoria.trim().isEmpty()) {
-                arbitros = arbitroService.findByCategoria(categoria);
-                model.addAttribute("selectedCategoria", categoria);
-            } else if (activo != null) {
-                arbitros = activo ? arbitroService.findActive() : arbitroService.findInactive();
-                model.addAttribute("selectedActivo", activo);
+                arbitros = arbitroService.findByNombreContaining(search.trim());
+            } else if (escalafon != null && !escalafon.isEmpty()) {
+                arbitros = arbitroService.findByEscalafon(escalafon);
+            } else if (especialidad != null && !especialidad.isEmpty()) {
+                arbitros = arbitroService.findByEspecialidad(especialidad);
             } else {
                 arbitros = arbitroService.findAll();
             }
             
             model.addAttribute("arbitros", arbitros);
             model.addAttribute("totalArbitros", arbitros.size());
+            model.addAttribute("searchTerm", search);
+            model.addAttribute("selectedEscalafon", escalafon);
+            model.addAttribute("selectedEspecialidad", especialidad);
             
-            logger.info("Se encontraron {} árbitros", arbitros.size());
+            logger.info("Lista cargada con {} árbitros", arbitros.size());
             
         } catch (Exception e) {
-            logger.error("Error al obtener listado de árbitros: {}", e.getMessage());
-            model.addAttribute("errorMessage", "Error al cargar el listado de árbitros");
+            logger.error("Error al cargar lista de árbitros: {}", e.getMessage(), e);
+            model.addAttribute("errorMessage", "Error al cargar la lista: " + e.getMessage());
             model.addAttribute("arbitros", List.of());
+            model.addAttribute("totalArbitros", 0);
         }
         
         return "list";
     }
     
     /**
-     * Actividad 5 - Mostrar vista detallada de un árbitro
-     * @param id ID del árbitro a mostrar
-     * @param model el modelo de la vista
-     * @return nombre de la plantilla de vista detallada
+     * Actividad 5 - Ver detalles de un árbitro
      */
     @GetMapping("/view/{id}")
-    public String viewArbitro(@PathVariable("id") Long id, Model model) {
-        logger.info("Mostrando vista detallada del árbitro con ID: {}", id);
+    public String viewArbitro(@PathVariable("id") Long id, Model model, RedirectAttributes redirectAttributes) {
+        
+        logger.info("Viendo detalles del árbitro con ID: {}", id);
         
         try {
             Optional<Arbitro> arbitroOpt = arbitroService.findById(id);
             
             if (arbitroOpt.isEmpty()) {
-                logger.warn("No se encontró árbitro con ID: {}", id);
-                model.addAttribute("errorMessage", "No se encontró el árbitro solicitado");
+                logger.warn("Árbitro no encontrado con ID: {}", id);
+                redirectAttributes.addFlashAttribute("errorMessage", "Árbitro no encontrado");
                 return "redirect:/arbitros/list";
             }
             
             Arbitro arbitro = arbitroOpt.get();
             model.addAttribute("arbitro", arbitro);
-            
-            logger.info("Vista detallada cargada para: {}", arbitro.getNombreCompleto());
+            logger.info("Detalles cargados para árbitro: {}", arbitro.getNombre());
             
         } catch (Exception e) {
-            logger.error("Error al cargar vista detallada del árbitro con ID {}: {}", id, e.getMessage());
-            model.addAttribute("errorMessage", "Error al cargar los detalles del árbitro");
+            logger.error("Error al cargar detalles del árbitro ID {}: {}", id, e.getMessage(), e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Error al cargar detalles: " + e.getMessage());
             return "redirect:/arbitros/list";
         }
         
@@ -189,167 +162,63 @@ public class ArbitroController {
     
     /**
      * Mostrar formulario de edición
-     * @param id ID del árbitro a editar
-     * @param model el modelo de la vista
-     * @return nombre de la plantilla del formulario
      */
     @GetMapping("/edit/{id}")
-    public String showEditForm(@PathVariable("id") Long id, Model model) {
-        logger.info("Mostrando formulario de edición para árbitro con ID: {}", id);
+    public String showEditForm(@PathVariable("id") Long id, Model model, RedirectAttributes redirectAttributes) {
+        
+        logger.info("Mostrando formulario de edición para árbitro ID: {}", id);
         
         try {
             Optional<Arbitro> arbitroOpt = arbitroService.findById(id);
             
             if (arbitroOpt.isEmpty()) {
-                logger.warn("No se encontró árbitro con ID para editar: {}", id);
-                model.addAttribute("errorMessage", "No se encontró el árbitro a editar");
+                logger.warn("Árbitro no encontrado para edición con ID: {}", id);
+                redirectAttributes.addFlashAttribute("errorMessage", "Árbitro no encontrado");
                 return "redirect:/arbitros/list";
             }
             
             model.addAttribute("arbitro", arbitroOpt.get());
             model.addAttribute("title", "Editar Árbitro");
-            model.addAttribute("action", "/arbitros/update/" + id);
-            model.addAttribute("submitText", "Actualizar Árbitro");
+            model.addAttribute("action", "/arbitros/save");
             
         } catch (Exception e) {
-            logger.error("Error al cargar formulario de edición: {}", e.getMessage());
-            model.addAttribute("errorMessage", "Error al cargar el formulario de edición");
+            logger.error("Error al cargar árbitro para edición ID {}: {}", id, e.getMessage(), e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Error al cargar datos: " + e.getMessage());
             return "redirect:/arbitros/list";
         }
         
-        return "create"; // Reutiliza el mismo formulario
-    }
-    
-    /**
-     * Procesar actualización de árbitro
-     * @param id ID del árbitro a actualizar
-     * @param arbitro datos actualizados
-     * @param result resultado de la validación
-     * @param model el modelo de la vista
-     * @param redirectAttributes atributos para redirección
-     * @return redirección o vista con errores
-     */
-    @PostMapping("/update/{id}")
-    public String updateArbitro(@PathVariable("id") Long id,
-                               @Valid @ModelAttribute("arbitro") Arbitro arbitro,
-                               BindingResult result,
-                               Model model,
-                               RedirectAttributes redirectAttributes) {
-        logger.info("Procesando actualización de árbitro con ID: {}", id);
-        
-        if (result.hasErrors()) {
-            logger.warn("Errores de validación en actualización: {}", result.getAllErrors());
-            model.addAttribute("title", "Editar Árbitro");
-            model.addAttribute("action", "/arbitros/update/" + id);
-            model.addAttribute("submitText", "Actualizar Árbitro");
-            return "create";
-        }
-        
-        try {
-            Arbitro updatedArbitro = arbitroService.update(id, arbitro);
-            logger.info("Árbitro actualizado exitosamente: {}", updatedArbitro.getNombreCompleto());
-            
-            redirectAttributes.addFlashAttribute("successMessage", 
-                "Árbitro actualizado exitosamente: " + updatedArbitro.getNombreCompleto());
-            
-            return "redirect:/arbitros/view/" + id;
-            
-        } catch (Exception e) {
-            logger.error("Error al actualizar árbitro: {}", e.getMessage());
-            model.addAttribute("errorMessage", e.getMessage());
-            model.addAttribute("title", "Editar Árbitro");
-            model.addAttribute("action", "/arbitros/update/" + id);
-            model.addAttribute("submitText", "Actualizar Árbitro");
-            return "create";
-        }
+        return "create";
     }
     
     /**
      * Actividad 6 - Eliminar árbitro
-     * @param id ID del árbitro a eliminar
-     * @param redirectAttributes atributos para redirección
-     * @return redirección al listado
      */
     @PostMapping("/delete/{id}")
     public String deleteArbitro(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
-        logger.info("Procesando eliminación de árbitro con ID: {}", id);
+        
+        logger.info("Eliminando árbitro con ID: {}", id);
         
         try {
             Optional<Arbitro> arbitroOpt = arbitroService.findById(id);
             
             if (arbitroOpt.isEmpty()) {
-                logger.warn("Intento de eliminar árbitro inexistente con ID: {}", id);
-                redirectAttributes.addFlashAttribute("errorMessage", 
-                    "No se encontró el árbitro a eliminar");
+                logger.warn("Árbitro no encontrado para eliminar con ID: {}", id);
+                redirectAttributes.addFlashAttribute("errorMessage", "Árbitro no encontrado");
                 return "redirect:/arbitros/list";
             }
             
-            String nombreCompleto = arbitroOpt.get().getNombreCompleto();
+            String nombreArbitro = arbitroOpt.get().getNombre();
             arbitroService.deleteById(id);
             
-            logger.info("Árbitro eliminado exitosamente: {}", nombreCompleto);
-            
             redirectAttributes.addFlashAttribute("successMessage", 
-                "Árbitro eliminado exitosamente: " + nombreCompleto);
+                "Árbitro eliminado exitosamente: " + nombreArbitro);
+            logger.info("Árbitro eliminado exitosamente: {}", nombreArbitro);
             
         } catch (Exception e) {
-            logger.error("Error al eliminar árbitro con ID {}: {}", id, e.getMessage());
-            redirectAttributes.addFlashAttribute("errorMessage", 
-                "Error al eliminar el árbitro: " + e.getMessage());
+            logger.error("Error al eliminar árbitro ID {}: {}", id, e.getMessage(), e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Error al eliminar: " + e.getMessage());
         }
         
-        return "redirect:/arbitros/list";
-    }
-    
-    /**
-     * Activar/Desactivar árbitro
-     * @param id ID del árbitro
-     * @param action acción a realizar (activate/deactivate)
-     * @param redirectAttributes atributos para redirección
-     * @return redirección a la vista detallada
-     */
-    @PostMapping("/{action}/{id}")
-    public String toggleArbitroStatus(@PathVariable("id") Long id,
-                                     @PathVariable("action") String action,
-                                     RedirectAttributes redirectAttributes) {
-        logger.info("Procesando {} para árbitro con ID: {}", action, id);
-        
-        try {
-            Arbitro arbitro;
-            String message;
-            
-            if ("activate".equals(action)) {
-                arbitro = arbitroService.activate(id);
-                message = "Árbitro activado exitosamente: " + arbitro.getNombreCompleto();
-            } else if ("deactivate".equals(action)) {
-                arbitro = arbitroService.deactivate(id);
-                message = "Árbitro desactivado exitosamente: " + arbitro.getNombreCompleto();
-            } else {
-                throw new IllegalArgumentException("Acción no válida: " + action);
-            }
-            
-            redirectAttributes.addFlashAttribute("successMessage", message);
-            logger.info("Acción {} completada para: {}", action, arbitro.getNombreCompleto());
-            
-        } catch (Exception e) {
-            logger.error("Error al procesar {} para árbitro con ID {}: {}", action, id, e.getMessage());
-            redirectAttributes.addFlashAttribute("errorMessage", 
-                "Error al procesar la operación: " + e.getMessage());
-        }
-        
-        return "redirect:/arbitros/view/" + id;
-    }
-    
-    /**
-     * Manejo global de errores para este controlador
-     * @param ex la excepción capturada
-     * @param model el modelo de la vista
-     * @return vista de error
-     */
-    @ExceptionHandler(Exception.class)
-    public String handleException(Exception ex, Model model) {
-        logger.error("Error no manejado en ArbitroController: {}", ex.getMessage(), ex);
-        model.addAttribute("errorMessage", "Ha ocurrido un error inesperado: " + ex.getMessage());
         return "redirect:/arbitros/list";
     }
 }

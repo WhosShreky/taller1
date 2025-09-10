@@ -2,18 +2,10 @@ package com.taller.arbitro.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Objects;
 
 /**
- * Entidad Arbitro que representa un árbitro deportivo en el sistema.
- * Contiene información básica como datos personales, experiencia y estado.
- * 
+ * Entidad Arbitro simplificada para el taller
+ * Contiene solo los atributos básicos necesarios
  */
 @Entity
 @Table(name = "arbitros")
@@ -25,19 +17,9 @@ public class Arbitro {
     private Long id;
     
     @NotBlank(message = "El nombre es obligatorio")
-    @Size(min = 2, max = 50, message = "El nombre debe tener entre 2 y 50 caracteres")
-    @Column(name = "nombre", nullable = false, length = 50)
+    @Size(min = 2, max = 100, message = "El nombre debe tener entre 2 y 100 caracteres")
+    @Column(name = "nombre", nullable = false, length = 100)
     private String nombre;
-    
-    @NotBlank(message = "El apellido es obligatorio")
-    @Size(min = 2, max = 50, message = "El apellido debe tener entre 2 y 50 caracteres")
-    @Column(name = "apellido", nullable = false, length = 50)
-    private String apellido;
-    
-    @NotBlank(message = "El documento de identidad es obligatorio")
-    @Pattern(regexp = "^[0-9]{8,12}$", message = "El documento debe contener entre 8 y 12 dígitos")
-    @Column(name = "documento", nullable = false, unique = true, length = 12)
-    private String documento;
     
     @NotBlank(message = "El email es obligatorio")
     @Email(message = "El formato del email no es válido")
@@ -49,63 +31,29 @@ public class Arbitro {
     @Column(name = "telefono", nullable = false, length = 10)
     private String telefono;
     
-    @NotNull(message = "La fecha de nacimiento es obligatoria")
-    @Past(message = "La fecha de nacimiento debe ser anterior a la fecha actual")
-    @Column(name = "fecha_nacimiento", nullable = false)
-    private LocalDate fechaNacimiento;
+    @NotBlank(message = "El escalafón es obligatorio")
+    @Column(name = "escalafon", nullable = false, length = 50)
+    private String escalafon;
     
-    @NotNull(message = "Los años de experiencia son obligatorios")
-    @Min(value = 0, message = "Los años de experiencia no pueden ser negativos")
-    @Max(value = 50, message = "Los años de experiencia no pueden ser mayores a 50")
-    @Column(name = "anos_experiencia", nullable = false)
-    private Integer anosExperiencia;
-    
-    @NotBlank(message = "La categoría es obligatoria")
-    @Column(name = "categoria", nullable = false, length = 30)
-    private String categoria;
-    
-    @NotNull(message = "El salario por partido es obligatorio")
-    @DecimalMin(value = "0.0", inclusive = false, message = "El salario debe ser mayor a 0")
-    @DecimalMax(value = "999999.99", message = "El salario no puede exceder 999,999.99")
-    @Column(name = "salario_partido", nullable = false)
-    private BigDecimal salarioPartido;
-    
-    @Column(name = "activo", nullable = false)
-    private Boolean activo = true;
-    
-    @Column(name = "observaciones", length = 500)
-    private String observaciones;
-    
-    @CreationTimestamp
-    @Column(name = "fecha_creacion", nullable = false, updatable = false)
-    private LocalDateTime fechaCreacion;
-    
-    @UpdateTimestamp
-    @Column(name = "fecha_actualizacion", nullable = false)
-    private LocalDateTime fechaActualizacion;
+    @NotBlank(message = "La especialidad es obligatoria")
+    @Column(name = "especialidad", nullable = false, length = 50)
+    private String especialidad;
     
     /**
      * Constructor por defecto
      */
     public Arbitro() {
-        this.activo = true;
     }
     
     /**
-     * Constructor con parámetros principales
+     * Constructor con parámetros
      */
-    public Arbitro(String nombre, String apellido, String documento, String email, String telefono,
-                   LocalDate fechaNacimiento, Integer anosExperiencia, String categoria, BigDecimal salarioPartido) {
-        this();
+    public Arbitro(String nombre, String email, String telefono, String escalafon, String especialidad) {
         this.nombre = nombre;
-        this.apellido = apellido;
-        this.documento = documento;
         this.email = email;
         this.telefono = telefono;
-        this.fechaNacimiento = fechaNacimiento;
-        this.anosExperiencia = anosExperiencia;
-        this.categoria = categoria;
-        this.salarioPartido = salarioPartido;
+        this.escalafon = escalafon;
+        this.especialidad = especialidad;
     }
     
     // Getters y Setters
@@ -125,22 +73,6 @@ public class Arbitro {
         this.nombre = nombre;
     }
     
-    public String getApellido() {
-        return apellido;
-    }
-    
-    public void setApellido(String apellido) {
-        this.apellido = apellido;
-    }
-    
-    public String getDocumento() {
-        return documento;
-    }
-    
-    public void setDocumento(String documento) {
-        this.documento = documento;
-    }
-    
     public String getEmail() {
         return email;
     }
@@ -157,98 +89,34 @@ public class Arbitro {
         this.telefono = telefono;
     }
     
-    public LocalDate getFechaNacimiento() {
-        return fechaNacimiento;
+    public String getEscalafon() {
+        return escalafon;
     }
     
-    public void setFechaNacimiento(LocalDate fechaNacimiento) {
-        this.fechaNacimiento = fechaNacimiento;
+    public void setEscalafon(String escalafon) {
+        this.escalafon = escalafon;
     }
     
-    public Integer getAnosExperiencia() {
-        return anosExperiencia;
+    public String getEspecialidad() {
+        return especialidad;
     }
     
-    public void setAnosExperiencia(Integer anosExperiencia) {
-        this.anosExperiencia = anosExperiencia;
+    public void setEspecialidad(String especialidad) {
+        this.especialidad = especialidad;
     }
     
-    public String getCategoria() {
-        return categoria;
-    }
-    
-    public void setCategoria(String categoria) {
-        this.categoria = categoria;
-    }
-    
-    public BigDecimal getSalarioPartido() {
-        return salarioPartido;
-    }
-    
-    public void setSalarioPartido(BigDecimal salarioPartido) {
-        this.salarioPartido = salarioPartido;
-    }
-    
-    public Boolean getActivo() {
-        return activo;
-    }
-    
-    public void setActivo(Boolean activo) {
-        this.activo = activo;
-    }
-    
-    public String getObservaciones() {
-        return observaciones;
-    }
-    
-    public void setObservaciones(String observaciones) {
-        this.observaciones = observaciones;
-    }
-    
-    public LocalDateTime getFechaCreacion() {
-        return fechaCreacion;
-    }
-    
-    public void setFechaCreacion(LocalDateTime fechaCreacion) {
-        this.fechaCreacion = fechaCreacion;
-    }
-    
-    public LocalDateTime getFechaActualizacion() {
-        return fechaActualizacion;
-    }
-    
-    public void setFechaActualizacion(LocalDateTime fechaActualizacion) {
-        this.fechaActualizacion = fechaActualizacion;
-    }
-    
-    /**
-     * Método utilitario para obtener el nombre completo
-     */
-    public String getNombreCompleto() {
-        return nombre + " " + apellido;
-    }
-    
-    /**
-     * Método utilitario para obtener la edad aproximada
-     */
-    public Integer getEdad() {
-        if (fechaNacimiento != null) {
-            return LocalDate.now().getYear() - fechaNacimiento.getYear();
-        }
-        return 0;
-    }
-    
+    // Métodos equals, hashCode y toString
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Arbitro arbitro = (Arbitro) o;
-        return Objects.equals(documento, arbitro.documento);
+        return id != null && id.equals(arbitro.id);
     }
     
     @Override
     public int hashCode() {
-        return Objects.hash(documento);
+        return getClass().hashCode();
     }
     
     @Override
@@ -256,12 +124,10 @@ public class Arbitro {
         return "Arbitro{" +
                 "id=" + id +
                 ", nombre='" + nombre + '\'' +
-                ", apellido='" + apellido + '\'' +
-                ", documento='" + documento + '\'' +
                 ", email='" + email + '\'' +
-                ", categoria='" + categoria + '\'' +
-                ", anosExperiencia=" + anosExperiencia +
-                ", activo=" + activo +
+                ", telefono='" + telefono + '\'' +
+                ", escalafon='" + escalafon + '\'' +
+                ", especialidad='" + especialidad + '\'' +
                 '}';
     }
 }

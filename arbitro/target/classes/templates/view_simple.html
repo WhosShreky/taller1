@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Detalles de ' + arbitro.nombre + ' - Sistema de Gestión de Árbitros de Baloncesto'}">
+        Detalles del Árbitro - Sistema de Gestión
+    </title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
+</head>
+<body>
+    <!-- Header común -->
+    <div th:replace="fragments/header :: header"></div>
+    
+    <!-- Breadcrumb -->
+    <div th:with="breadcrumbItems=${
+        {
+            {title: 'Inicio', url: '/arbitros/'},
+            {title: 'Lista de Árbitros', url: '/arbitros/list'},
+            {title: 'Detalles de ' + arbitro.nombre, url: null}
+        }
+    }" th:replace="fragments/header :: breadcrumb(${breadcrumbItems})"></div>
+    
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Mensajes flash -->
+            <div th:replace="fragments/header :: messages"></div>
+            
+            <!-- Vista detallada del árbitro simplificada -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>
+                        👁️ Detalles del Árbitro: 
+                        <span th:text="${arbitro.nombre}" class="text-white">Juan Pérez</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Acciones principales -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap">
+                            <div class="mb-2">
+                                <h4 class="text-primary">🏀 Árbitro de Baloncesto</h4>
+                                <p class="text-muted mb-0">Información completa del árbitro registrado en el sistema</p>
+                            </div>
+                            <div class="btn-group mb-2">
+                                <a th:href="@{/arbitros/edit/{id}(id=${arbitro.id})}"
+                                   class="btn btn-warning">
+                                    ✏️ Editar Árbitro
+                                </a>
+                                
+                                <button class="btn btn-danger btn-delete"
+                                        th:data-name="${arbitro.nombre}"
+                                        th:data-id="${arbitro.id}"
+                                        th:data-url="@{/arbitros/delete/{id}(id=${arbitro.id})}">
+                                    🗑️ Eliminar
+                                </button>
+                                
+                                <a th:href="@{/arbitros/list}" class="btn btn-secondary">
+                                    📋 Volver a Lista
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Información detallada -->
+                    <div class="details-container">
+                        
+                        <!-- Datos Personales -->
+                        <div class="detail-group">
+                            <h3>👤 Información Personal</h3>
+                            
+                            <div class="detail-item">
+                                <span class="detail-label">ID del Sistema:</span>
+                                <span class="detail-value" th:text="${arbitro.id}">1</span>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <span class="detail-label">Nombre Completo:</span>
+                                <span class="detail-value" th:text="${arbitro.nombre}">Juan Pérez García</span>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <span class="detail-label">Email:</span>
+                                <span class="detail-value">
+                                    <a th:href="${'mailto:' + arbitro.email}" 
+                                       th:text="${arbitro.email}"
+                                       class="text-info">
+                                        email@ejemplo.com
+                                    </a>
+                                </span>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <span class="detail-label">Teléfono:</span>
+                                <span class="detail-value">
+                                    <a th:href="${'tel:' + arbitro.telefono}" 
+                                       th:text="${arbitro.telefono}"
+                                       class="text-info">
+                                        3001234567
+                                    </a>
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Información Profesional -->
+                        <div class="detail-group">
+                            <h3>🏀 Información Profesional de Baloncesto</h3>
+                            
+                            <div class="detail-item">
+                                <span class="detail-label">Escalafón:</span>
+                                <span class="detail-value" th:text="${arbitro.escalafon}">Liga Profesional</span>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <span class="detail-label">Especialidad:</span>
+                                <span class="detail-value" th:text="${arbitro.especialidad}">Baloncesto Profesional</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Información del Sistema -->
+                        <div class="detail-group">
+                            <h3>🛠️ Información del Sistema</h3>
+                            
+                            <div class="detail-item">
+                                <span class="detail-label">Fecha de Registro:</span>
+                                <span class="detail-value" th:text="${#temporals.format(arbitro.fechaCreacion, 'dd/MM/yyyy HH:mm')}">10/09/2025 08:30</span>
+                            </div>
+                            
+                            <div class="detail-item" th:if="${arbitro.fechaActualizacion != null}">
+                                <span class="detail-label">Última Actualización:</span>
+                                <span class="detail-value" th:text="${#temporals.format(arbitro.fechaActualizacion, 'dd/MM/yyyy HH:mm')}">10/09/2025 08:30</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Acciones adicionales -->
+                    <div class="mt-4">
+                        <div class="btn-group">
+                            <a th:href="@{/arbitros/create}" class="btn btn-success">
+                                ➕ Crear Nuevo Árbitro
+                            </a>
+                            <a th:href="@{/arbitros/list}" class="btn btn-outline-primary">
+                                📋 Ver Todos los Árbitros
+                            </a>
+                            <a th:href="@{/arbitros/}" class="btn btn-outline-secondary">
+                                🏠 Ir al Inicio
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+    
+    <!-- Footer común -->
+    <div th:replace="fragments/footer :: footer"></div>
+    
+    <!-- Scripts comunes -->
+    <div th:replace="fragments/footer :: scripts"></div>
+    
+    <script>
+        // Manejo del botón de eliminar
+        document.addEventListener('DOMContentLoaded', function() {
+            var deleteButton = document.querySelector('.btn-delete');
+            if (deleteButton) {
+                deleteButton.addEventListener('click', function() {
+                    var name = this.getAttribute('data-name');
+                    var url = this.getAttribute('data-url');
+                    
+                    if (confirm('¿Está seguro de que desea eliminar el árbitro "' + name + '"?\n\nEsta acción no se puede deshacer.')) {
+                        var form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = url;
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            }
+        });
+    </script>
+    
+</body>
+</html>
