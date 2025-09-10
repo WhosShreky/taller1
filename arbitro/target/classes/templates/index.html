@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Árbitros - Inicio</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+</head>
+<body>
+    <!-- Header común -->
+    <div th:replace="fragments/header :: header"></div>
+    
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Mensajes flash -->
+            <div th:replace="fragments/header :: messages"></div>
+            
+            <!-- Actividad 1 - Vista inicial con 2 botones -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>⚽ Sistema de Gestión de Árbitros</h2>
+                </div>
+                <div class="card-body text-center">
+                    <p class="mb-4">
+                        Bienvenido al sistema de gestión de árbitros deportivos
+                    </p>
+                    
+                    <!-- Los 2 botones principales requeridos -->
+                    <div class="btn-group">
+                        <!-- Botón 1: Crear Nuevo Árbitro -->
+                        <a th:href="@{/arbitros/create}" class="btn btn-primary">
+                            ➕ Crear Nuevo Árbitro
+                        </a>
+                        
+                        <!-- Botón 2: Listar Árbitros -->
+                        <a th:href="@{/arbitros/list}" class="btn btn-success">
+                            📋 Listar Árbitros
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+    
+    <!-- Footer común -->
+    <div th:replace="fragments/footer :: footer"></div>
+    
+    <!-- Scripts comunes -->
+    <div th:replace="fragments/footer :: scripts"></div>
+    
+</body>
+</html>

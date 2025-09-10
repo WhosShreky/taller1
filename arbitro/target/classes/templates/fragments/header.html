@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+<!-- Fragment para el header común -->
+<header th:fragment="header" class="header">
+    <div class="container">
+        <h1>⚽ Sistema de Gestión de Árbitros</h1>
+        <p>Administración integral de árbitros deportivos</p>
+        
+        <nav class="navbar">
+            <ul>
+                <li><a th:href="@{/arbitros/}">🏠 Inicio</a></li>
+                <li><a th:href="@{/arbitros/create}">➕ Crear Árbitro</a></li>
+                <li><a th:href="@{/arbitros/list}">📋 Listar Árbitros</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<!-- Fragment para breadcrumbs -->
+<div th:fragment="breadcrumb(items)" class="container">
+    <nav class="breadcrumb">
+        <ol>
+            <li th:each="item, itemStat : ${items}">
+                <a th:if="${item.url != null}" th:href="${item.url}" th:text="${item.title}">Item</a>
+                <span th:unless="${item.url != null}" th:text="${item.title}">Current Item</span>
+                <span th:unless="${itemStat.last}" class="separator">›</span>
+            </li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Fragment para mensajes flash -->
+<div th:fragment="messages" class="container">
+    <!-- Mensaje de éxito -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible">
+        <span th:text="${successMessage}">Mensaje de éxito</span>
+        <button type="button" class="close" onclick="this.parentElement.style.display='none'">&times;</button>
+    </div>
+    
+    <!-- Mensaje de error -->
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible">
+        <span th:text="${errorMessage}">Mensaje de error</span>
+        <button type="button" class="close" onclick="this.parentElement.style.display='none'">&times;</button>
+    </div>
+    
+    <!-- Mensaje de advertencia -->
+    <div th:if="${warningMessage}" class="alert alert-warning alert-dismissible">
+        <span th:text="${warningMessage}">Mensaje de advertencia</span>
+        <button type="button" class="close" onclick="this.parentElement.style.display='none'">&times;</button>
+    </div>
+    
+    <!-- Mensaje informativo -->
+    <div th:if="${infoMessage}" class="alert alert-info alert-dismissible">
+        <span th:text="${infoMessage}">Mensaje informativo</span>
+        <button type="button" class="close" onclick="this.parentElement.style.display='none'">&times;</button>
+    </div>
+</div>
+
+</body>
+</html>

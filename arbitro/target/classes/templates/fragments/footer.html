@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+<!-- Fragment para el footer común -->
+<footer th:fragment="footer" class="footer">
+    <div class="container">
+        <p>&copy; 2025 Sistema de Gestión de Árbitros - Taller Spring Boot</p>
+        <p class="text-muted">
+            <small>
+                Desarrollado con Spring Boot 
+                <span th:text="${@environment.getProperty('spring.boot.version')}"></span>
+                y Thymeleaf
+            </small>
+        </p>
+    </div>
+</footer>
+
+<!-- Fragment para scripts comunes -->
+<div th:fragment="scripts">
+    <script>
+        // Función para confirmar eliminación
+        function confirmDelete(entityName, entityId, deleteUrl) {
+            if (confirm('¿Está seguro de que desea eliminar el árbitro "' + entityName + '"?\n\nEsta acción no se puede deshacer.')) {
+                // Crear un formulario temporal para enviar DELETE request
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = deleteUrl;
+                
+                // Agregar token CSRF si está disponible
+                var csrfToken = document.querySelector('meta[name="_csrf"]');
+                var csrfHeader = document.querySelector('meta[name="_csrf_header"]');
+                
+                if (csrfToken && csrfHeader) {
+                    var csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = '_csrf';
+                    csrfInput.value = csrfToken.getAttribute('content');
+                    form.appendChild(csrfInput);
+                }
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        // Función para confirmar cambio de estado
+        function confirmStatusChange(entityName, action, changeUrl) {
+            var actionText = action === 'activate' ? 'activar' : 'desactivar';
+            if (confirm('¿Está seguro de que desea ' + actionText + ' el árbitro "' + entityName + '"?')) {
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = changeUrl;
+                
+                // Agregar token CSRF si está disponible
+                var csrfToken = document.querySelector('meta[name="_csrf"]');
+                if (csrfToken) {
+                    var csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = '_csrf';
+                    csrfInput.value = csrfToken.getAttribute('content');
+                    form.appendChild(csrfInput);
+                }
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        // Auto-ocultar mensajes de alerta después de 5 segundos
+        document.addEventListener('DOMContentLoaded', function() {
+            var alerts = document.querySelectorAll('.alert-dismissible');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    if (alert.parentElement) {
+                        alert.style.opacity = '0';
+                        alert.style.transition = 'opacity 0.5s ease-out';
+                        setTimeout(function() {
+                            if (alert.parentElement) {
+                                alert.style.display = 'none';
+                            }
+                        }, 500);
+                    }
+                }, 5000);
+            });
+        });
+        
+        // Función para limpiar formularios
+        function clearForm(formId) {
+            document.getElementById(formId).reset();
+        }
+        
+        // Función para validar formato de email
+        function validateEmail(email) {
+            var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        // Función para validar número de documento
+        function validateDocument(document) {
+            var re = /^[0-9]{8,12}$/;
+            return re.test(document);
+        }
+        
+        // Función para validar teléfono
+        function validatePhone(phone) {
+            var re = /^[0-9]{10}$/;
+            return re.test(phone);
+        }
+        
+        // Agregar validaciones en tiempo real a los formularios
+        document.addEventListener('DOMContentLoaded', function() {
+            // Validación de email
+            var emailInputs = document.querySelectorAll('input[type="email"]');
+            emailInputs.forEach(function(input) {
+                input.addEventListener('blur', function() {
+                    if (this.value && !validateEmail(this.value)) {
+                        this.classList.add('is-invalid');
+                        this.setCustomValidity('Por favor, ingrese un email válido');
+                    } else {
+                        this.classList.remove('is-invalid');
+                        this.setCustomValidity('');
+                    }
+                });
+            });
+            
+            // Validación de documento
+            var docInputs = document.querySelectorAll('input[name="documento"]');
+            docInputs.forEach(function(input) {
+                input.addEventListener('blur', function() {
+                    if (this.value && !validateDocument(this.value)) {
+                        this.classList.add('is-invalid');
+                        this.setCustomValidity('El documento debe contener entre 8 y 12 dígitos');
+                    } else {
+                        this.classList.remove('is-invalid');
+                        this.setCustomValidity('');
+                    }
+                });
+            });
+            
+            // Validación de teléfono
+            var phoneInputs = document.querySelectorAll('input[name="telefono"]');
+            phoneInputs.forEach(function(input) {
+                input.addEventListener('blur', function() {
+                    if (this.value && !validatePhone(this.value)) {
+                        this.classList.add('is-invalid');
+                        this.setCustomValidity('El teléfono debe contener exactamente 10 dígitos');
+                    } else {
+                        this.classList.remove('is-invalid');
+                        this.setCustomValidity('');
+                    }
+                });
+            });
+        });
+    </script>
+</div>
+
+</body>
+</html>
